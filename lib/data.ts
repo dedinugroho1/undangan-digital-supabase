@@ -6,7 +6,12 @@ import { buatClientServer } from "@/lib/supabase/server";
 import type { Foto, Guest, Invitation, Rsvp, Transaction, Wish } from "@/lib/types";
 
 export const KOLOM_UNDANGAN =
-  "id, owner_id, link_slug, tema, status, mempelai1_nama, mempelai1_panggilan, mempelai1_ayah, mempelai1_ibu, mempelai2_nama, mempelai2_panggilan, mempelai2_ayah, mempelai2_ibu, akad_waktu, akad_lokasi, akad_maps_url, resepsi_waktu, resepsi_lokasi, resepsi_maps_url, rekening_bank, rekening_nomor, rekening_atas_nama, created_at, updated_at";
+  "id, owner_id, link_slug, tema, status, mempelai1_nama, mempelai1_panggilan, mempelai1_ayah, mempelai1_ibu, mempelai2_nama, mempelai2_panggilan, mempelai2_ayah, mempelai2_ibu, akad_waktu, akad_lokasi, akad_maps_url, resepsi_waktu, resepsi_lokasi, resepsi_maps_url, rekening_bank, rekening_nomor, rekening_atas_nama, " +
+  "paket, musik_slug, musik_upload_path, musik_mulai, auto_scroll, auto_scroll_kecepatan, zona_waktu, cover_path, mempelai1_foto_path, mempelai2_foto_path, " +
+  "mempelai1_instagram, mempelai2_instagram, tampilkan_ayat, ayat_teks, ayat_sumber, cerita, acara_tambahan, turut_mengundang, video_url, " +
+  "ewallet_nama, ewallet_nomor, ewallet_atas_nama, kado_penerima, kado_alamat, dress_code, section_tersembunyi, urutan_section, created_at, updated_at";
+
+export const KOLOM_UCAPAN = "id, invitation_id, nama, pesan, kehadiran, disematkan, disembunyikan, created_at";
 
 export { FOTO_CONTOH };
 
@@ -43,7 +48,14 @@ export async function ambilUndanganPublik(slug: string): Promise<DataPublik | nu
 
   const [galeri, ucapan] = await Promise.all([
     admin.from("galeri").select("id, invitation_id, storage_path, is_contoh, urutan").eq("invitation_id", undangan.id).order("urutan"),
-    admin.from("wishes").select("id, invitation_id, nama, pesan, created_at").eq("invitation_id", undangan.id).order("created_at", { ascending: false }).limit(200),
+    admin
+      .from("wishes")
+      .select(KOLOM_UCAPAN)
+      .eq("invitation_id", undangan.id)
+      .eq("disembunyikan", false)
+      .order("disematkan", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(200),
   ]);
   if (galeri.error) gagal("Gagal membaca galeri", galeri.error);
   if (ucapan.error) gagal("Gagal membaca ucapan", ucapan.error);
@@ -67,7 +79,14 @@ export async function ambilUndanganMilik(id: string, ownerId: string): Promise<I
   return data;
 }
 
-export const KOLOM_TRANSAKSI = "id, invitation_id, owner_id, order_id, jumlah, status, metode, payment_url, paid_at, created_at";
+export const KOLOM_TRANSAKSI = "id, invitation_id, owner_id, order_id, jumlah, status, metode, payment_url, paket, jenis, kupon, diskon, catatan_admin, paid_at, created_at";
+
+export async function ambilRiwayatTransaksi(invitationId: string): Promise<Transaction[]> {
+  const supabase = await buatClientServer();
+  const { data, error } = await supabase.from("transactions").select(KOLOM_TRANSAKSI).eq("invitation_id", invitationId).order("created_at", { ascending: false });
+  if (error) gagal("Gagal membaca riwayat transaksi", error);
+  return data as Transaction[];
+}
 
 export async function ambilTransaksiTerakhir(invitationId: string): Promise<Transaction | null> {
   const supabase = await buatClientServer();
@@ -84,7 +103,12 @@ export async function ambilTransaksiTerakhir(invitationId: string): Promise<Tran
 
 export async function ambilDaftarUndangan(ownerId: string): Promise<Invitation[]> {
   const supabase = await buatClientServer();
-  const { data, error } = await supabase.from("invitations").select(KOLOM_UNDANGAN).eq("owner_id", ownerId).order("created_at", { ascending: false });
+  const { data, error } = await supabase
+    .from("invitations")
+    .select(KOLOM_UNDANGAN)
+    .eq("owner_id", ownerId)
+    .order("created_at", { ascending: false })
+    .overrideTypes<Invitation[], { merge: false }>();
   if (error) gagal("Gagal membaca daftar undangan", error);
   return data as Invitation[];
 }
@@ -98,7 +122,7 @@ export async function ambilGaleriMilik(invitationId: string): Promise<Foto[]> {
 
 export async function ambilTamuMilik(invitationId: string): Promise<Guest[]> {
   const supabase = await buatClientServer();
-  const { data, error } = await supabase.from("guests").select("id, invitation_id, nama, token, created_at").eq("invitation_id", invitationId).order("created_at").order("nama");
+  const { data, error } = await supabase.from("guests").select("id, invitation_id, nama, token, grup, dikirim_at, dibuka_at, dibuka_kali, created_at").eq("invitation_id", invitationId).order("created_at").order("nama");
   if (error) gagal("Gagal membaca daftar tamu", error);
   return data as Guest[];
 }
@@ -107,7 +131,7 @@ export async function ambilRsvpDanUcapan(invitationId: string): Promise<{ rsvp: 
   const supabase = await buatClientServer();
   const [rsvp, ucapan] = await Promise.all([
     supabase.from("rsvps").select("id, invitation_id, nama, kehadiran, jumlah_tamu, created_at").eq("invitation_id", invitationId).order("created_at", { ascending: false }),
-    supabase.from("wishes").select("id, invitation_id, nama, pesan, created_at").eq("invitation_id", invitationId).order("created_at", { ascending: false }),
+    supabase.from("wishes").select(KOLOM_UCAPAN).eq("invitation_id", invitationId).order("disematkan", { ascending: false }).order("created_at", { ascending: false }),
   ]);
   if (rsvp.error) gagal("Gagal membaca RSVP", rsvp.error);
   if (ucapan.error) gagal("Gagal membaca ucapan", ucapan.error);

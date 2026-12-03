@@ -26,7 +26,7 @@ export function Dialog({ terbuka, onTutup, judul, children, aksi }: Props) {
       ref={ref}
       onClose={onTutup}
       aria-labelledby="judul-dialog"
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-md border border-garis bg-permukaan p-0 text-teks open:animate-muncul"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-garis bg-permukaan p-0 text-teks shadow-angkat open:animate-muncul"
     >
       <div className="flex items-start justify-between gap-4 border-b border-garis px-5 py-4">
         <h2 id="judul-dialog" className="font-serif text-2xl font-medium">
@@ -36,7 +36,7 @@ export function Dialog({ terbuka, onTutup, judul, children, aksi }: Props) {
           type="button"
           onClick={onTutup}
           aria-label="Tutup"
-          className="rounded-sm p-1 text-teks-2 hover:text-teks focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aksen"
+          className="rounded-full p-1.5 text-teks-2 hover:text-teks focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aksen"
         >
           <X size={20} strokeWidth={1.5} aria-hidden />
         </button>

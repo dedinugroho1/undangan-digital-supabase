@@ -1,25 +1,26 @@
-import type { Invitation, StatusTransaksi, StatusUndangan, Tema } from "./types";
+import { DAFTAR_TEMA } from "./tema/registry";
+import type { Invitation, StatusTransaksi, StatusUndangan, Tema, ZonaWaktu } from "./types";
 
-const ZONA = "Asia/Jakarta";
+const ZONA: Record<ZonaWaktu, string> = { WIB: "Asia/Jakarta", WITA: "Asia/Makassar", WIT: "Asia/Jayapura" };
 
-export function formatTanggal(iso: string): string {
+export function formatTanggal(iso: string, zona: ZonaWaktu = "WIB"): string {
   return new Intl.DateTimeFormat("id-ID", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
-    timeZone: ZONA,
+    timeZone: ZONA[zona],
   }).format(new Date(iso));
 }
 
-export function formatJam(iso: string): string {
+export function formatJam(iso: string, zona: ZonaWaktu = "WIB"): string {
   const jam = new Intl.DateTimeFormat("id-ID", {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: ZONA,
+    timeZone: ZONA[zona],
   }).format(new Date(iso));
-  return `${jam.replace(":", ".")} WIB`;
+  return `${jam.replace(":", ".")} ${zona}`;
 }
 
 export function formatWaktuSingkat(iso: string): string {
@@ -27,7 +28,7 @@ export function formatWaktuSingkat(iso: string): string {
     day: "numeric",
     month: "short",
     year: "numeric",
-    timeZone: ZONA,
+    timeZone: ZONA.WIB,
   }).format(new Date(iso));
   return `${tanggal}, ${formatJam(iso)}`;
 }
@@ -47,12 +48,10 @@ export const LABEL_STATUS_TRANSAKSI: Record<StatusTransaksi, string> = {
   lunas: "Lunas",
   gagal: "Gagal",
   kedaluwarsa: "Kedaluwarsa",
+  refund: "Refund",
 };
 
-export const LABEL_TEMA: Record<Tema, string> = {
-  "editorial-cream": "Editorial Cream",
-  "classic-olive": "Classic Olive",
-};
+export const LABEL_TEMA = Object.fromEntries(DAFTAR_TEMA.map((t) => [t.slug, t.nama])) as Record<Tema, string>;
 
 export function namaPasangan(
   undangan: Pick<Invitation, "mempelai1_nama" | "mempelai1_panggilan" | "mempelai2_nama" | "mempelai2_panggilan">,
@@ -72,10 +71,6 @@ export function dataIntiLengkap(undangan: Invitation): boolean {
       undangan.resepsi_waktu &&
       undangan.resepsi_lokasi,
   );
-}
-
-export function pesanWhatsApp(namaTamu: string, link: string): string {
-  return `Assalamualaikum Warahmatullahi Wabarakatuh. Dengan hormat, kami mengundang Bapak/Ibu ${namaTamu} ke pernikahan kami. Buka undangan di: ${link}`;
 }
 
 // Metode Duitku yang ditawarkan: Virtual Account dan QRIS saja (Bab 2). Kode mengikuti daftar kode Duitku.

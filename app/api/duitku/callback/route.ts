@@ -1,5 +1,5 @@
 import { revalidateTag } from "next/cache";
-import { HARGA_UNDANGAN, cekStatus, merchantCodeCocok, tandaTanganCallbackValid, type StatusDuitku } from "@/lib/duitku";
+import { cekStatus, merchantCodeCocok, tandaTanganCallbackValid, type StatusDuitku } from "@/lib/duitku";
 import { tagUndangan } from "@/lib/data";
 import { buatClientAdmin } from "@/lib/supabase/admin";
 
@@ -35,20 +35,20 @@ export async function POST(request: Request) {
     console.warn("Callback Duitku: tanda tangan tidak valid", { orderId });
     return balas(401, "Bad Signature");
   }
-  if (Number(amount) !== HARGA_UNDANGAN) {
-    console.warn("Callback Duitku: nominal tidak cocok", { orderId, amount });
-    return balas(400, "Bad Amount");
-  }
-
   const admin = buatClientAdmin();
   const { data: transaksi, error } = await admin.from("transactions").select("order_id, status, jumlah").eq("order_id", orderId).maybeSingle();
   if (error) {
     console.error("Callback Duitku: gagal membaca transaksi", orderId, error.message);
     return balas(500, "Error");
   }
-  if (!transaksi || transaksi.jumlah !== HARGA_UNDANGAN) {
+  if (!transaksi) {
     console.warn("Callback Duitku: transaksi tidak dikenal", { orderId });
     return balas(404, "Not Found");
+  }
+  // Nominal dari Duitku harus sama persis dengan tagihan yang dibuat server (harga paket dikurangi diskon).
+  if (Number(amount) !== transaksi.jumlah) {
+    console.warn("Callback Duitku: nominal tidak cocok", { orderId, amount });
+    return balas(400, "Bad Amount");
   }
   if (transaksi.status !== "menunggu") {
     console.info("Callback Duitku: notifikasi ulang, tidak ada perubahan", { orderId, status: transaksi.status });
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     console.info("Callback Duitku: pembayaran gagal atau kedaluwarsa", { orderId });
     return balas(200, "OK");
   }
-  if (status.statusCode !== "00" || status.amount !== HARGA_UNDANGAN) {
+  if (status.statusCode !== "00" || status.amount !== transaksi.jumlah) {
     console.warn("Callback Duitku: status ulang belum sukses, tidak ada perubahan", { orderId, statusCode: status.statusCode, amount: status.amount });
     return balas(200, "OK");
   }

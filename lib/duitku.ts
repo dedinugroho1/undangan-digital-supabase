@@ -4,7 +4,8 @@ import { cacheLife } from "next/cache";
 import { METODE_PEMBAYARAN } from "@/lib/format";
 import { teksAcak } from "@/lib/keamanan";
 
-export const HARGA_UNDANGAN = 99000;
+// Nominal contoh untuk membaca daftar metode aktif; harga sebenarnya diambil dari tabel paket.
+const NOMINAL_CEK_METODE = 99000;
 
 // VA dan QRIS sama-sama diberi batas 60 menit (batas maksimal QRIS di Duitku), supaya tagihan yang
 // tidak dibayar cepat kedaluwarsa dan pengantin bisa membuat tagihan baru dengan metode lain.
@@ -84,28 +85,28 @@ export async function ambilMetodeAktif(): Promise<string[]> {
   const { lengkap } = waktuJakarta();
   const hasil = await kirim<{ paymentFee?: { paymentMethod: string }[]; responseCode?: string; responseMessage?: string }>(
     "/paymentmethod/getpaymentmethod",
-    { merchantcode: merchantCode, amount: HARGA_UNDANGAN, datetime: lengkap, signature: tandaTangan(merchantCode + HARGA_UNDANGAN + lengkap) },
+    { merchantcode: merchantCode, amount: NOMINAL_CEK_METODE, datetime: lengkap, signature: tandaTangan(merchantCode + NOMINAL_CEK_METODE + lengkap) },
   );
   if (hasil.responseCode !== "00" || !hasil.paymentFee) throw new Error(`Duitku getpaymentmethod gagal: ${hasil.responseCode} ${hasil.responseMessage}`);
   const aktif = new Set(hasil.paymentFee.map((m) => m.paymentMethod));
   return Object.keys(METODE_PEMBAYARAN).filter((kode) => aktif.has(kode));
 }
 
-type DataTagihan = { orderId: string; metode: string; email: string; nama: string; produk: string; invitationId: string };
+type DataTagihan = { orderId: string; jumlah: number; metode: string; email: string; nama: string; produk: string; invitationId: string };
 
 export async function buatTagihan(data: DataTagihan): Promise<{ reference: string; paymentUrl: string }> {
   const { merchantCode, callbackUrl, appUrl } = konfigurasi();
   const hasil = await kirim<{ reference?: string; paymentUrl?: string; statusCode?: string; statusMessage?: string }>("/v2/inquiry", {
     merchantCode,
-    paymentAmount: HARGA_UNDANGAN,
+    paymentAmount: data.jumlah,
     paymentMethod: data.metode,
     merchantOrderId: data.orderId,
     productDetails: data.produk,
     email: data.email,
     customerVaName: data.nama.slice(0, 20),
     callbackUrl,
-    returnUrl: `${appUrl}/dashboard/undangan/${data.invitationId}`,
-    signature: tandaTangan(merchantCode + data.orderId + HARGA_UNDANGAN),
+    returnUrl: `${appUrl}/dashboard/undangan/${data.invitationId}/paket`,
+    signature: tandaTangan(merchantCode + data.orderId + data.jumlah),
     expiryPeriod: BATAS_BAYAR_MENIT,
   });
   if (hasil.statusCode !== "00" || !hasil.reference || !hasil.paymentUrl) {

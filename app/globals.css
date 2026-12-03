@@ -1,73 +1,194 @@
 @import "tailwindcss";
 
+/*
+ * Design system. Tiga "skin" berbagi komponen yang sama:
+ * 1. Brand (default): area publik dan dashboard mempelai.
+ * 2. Admin ([data-skin="admin"]): lebih padat dan netral untuk kerja data.
+ * 3. Tema undangan (--color-u-*, --font-u-*): diisi dari lib/tema/registry.ts per tema.
+ */
 @theme {
-  --color-primer-50: #f3f6f2;
-  --color-primer-100: #e3eae1;
-  --color-primer-200: #c8d4c5;
-  --color-primer-300: #a6b7a2;
-  --color-primer-400: #839a80;
-  --color-primer-500: #5c6b57;
-  --color-primer-600: #4f5c4a;
-  --color-primer-700: #424e3e;
-  --color-primer-800: #353f32;
-  --color-primer-900: #283026;
+  /* Skala rosewood untuk aksen, fokus, dan seleksi. */
+  --color-primer-50: #fbf2f3;
+  --color-primer-100: #f6e4e6;
+  --color-primer-200: #ecc8cd;
+  --color-primer-300: #dc9ea6;
+  --color-primer-400: #c26e79;
+  --color-primer-500: #a54b57;
+  --color-primer-600: #8e3b46;
+  --color-primer-700: #74303a;
+  --color-primer-800: #5c2730;
+  --color-primer-900: #3f1b21;
 
-  /* Tema 1 Editorial Cream. Tema 2 menimpa variabel ini lewat [data-tema]. */
-  --color-latar: #faf7f2;
+  --color-latar: #fbf7f1;
+  --color-kontras: #f4ece2;
   --color-permukaan: #ffffff;
-  --color-kontras: #f3ede2;
-  --color-teks: #2c2520;
-  --color-teks-2: #6e6259;
-  --color-garis: #e6ddd1;
-  --color-aksen: #5c6b57;
-  --color-aksen-hover: #4f5c4a;
-  --color-aksen-lembut: #f3f6f2;
-  --color-aksen-2: #b5945b;
+  --color-teks: #2b2422;
+  --color-teks-2: #6e625c;
+  --color-garis: #e8ded3;
+  --color-aksen: #8e3b46;
+  --color-aksen-hover: #74303a;
+  --color-aksen-lembut: #f8ecee;
+  --color-aksen-2: #c9a45c;
+  --color-emas: #c9a45c;
+  --color-emas-gelap: #7a5c22;
+  --color-sage: #7c8c6e;
+  --color-sage-lembut: #eef1ea;
+  --color-gelap: #1f1a24;
 
-  --color-sukses: #2f6b3a;
-  --color-peringatan: #8a6a1f;
-  --color-error: #9b2c2c;
+  /* Warna status; teks peringatan memakai nada lebih gelap agar kontras AA di latar terang. */
+  --color-sukses: #2f7d5b;
+  --color-peringatan: #9a6510;
+  --color-error: #b4232c;
 
-  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
+  --font-italik: var(--font-cormorant), Georgia, serif;
+  --font-script: var(--font-great-vibes), cursive;
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 6px;
-  --radius-xl: 6px;
-  --radius-2xl: 6px;
-  --radius-3xl: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
+
+  --shadow-lembut: 0 10px 30px -12px rgb(142 59 70 / 0.18);
+  --shadow-angkat: 0 24px 48px -20px rgb(43 36 34 / 0.28);
 
   --animate-muncul: muncul 700ms ease-out both;
+  /* Tanpa opacity: dipakai untuk konten pertama yang terlihat agar tetap terhitung sebagai LCP. */
+  --animate-naik: naik 700ms ease-out both;
+  --animate-ayun: ayun 3.2s ease-in-out infinite alternate;
+  --animate-putar-lambat: putar 6s linear infinite;
+  --animate-melayang: melayang 6s ease-in-out infinite alternate;
+  --animate-jatuh: jatuh 10s linear infinite;
+  --animate-gulir-mini: gulir-mini 16s ease-in-out infinite;
+  --animate-pudar-masuk: pudar-masuk 600ms ease-out both;
 
   @keyframes muncul {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(16px);
     }
     to {
       opacity: 1;
       transform: translateY(0);
     }
   }
+  @keyframes naik {
+    from {
+      transform: translateY(16px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  @keyframes ayun {
+    from {
+      transform: rotate(-4deg);
+    }
+    to {
+      transform: rotate(4deg);
+    }
+  }
+  @keyframes putar {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes jatuh {
+    from {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    to {
+      transform: translate3d(24px, 112cqh, 0) rotate(300deg);
+    }
+  }
+  /* Tiga panel miniatur undangan: berhenti sejenak di tiap panel lalu kembali ke atas. */
+  @keyframes gulir-mini {
+    0%,
+    14% {
+      transform: translateY(0);
+    }
+    36%,
+    50% {
+      transform: translateY(-33.333%);
+    }
+    72%,
+    88% {
+      transform: translateY(-66.666%);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+  @keyframes laci {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes laci-kiri {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes pudar-masuk {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes melayang {
+    from {
+      transform: translateY(-8px);
+    }
+    to {
+      transform: translateY(8px);
+    }
+  }
 }
 
-[data-tema="classic-olive"] {
-  --color-latar: #f4f5f0;
-  --color-permukaan: #ffffff;
-  --color-kontras: #e7eae0;
-  --color-teks: #1f241c;
-  --color-teks-2: #525b4d;
-  --color-garis: #d6dccb;
-  --color-aksen: #3d523b;
-  --color-aksen-hover: #334532;
-  --color-aksen-lembut: #e7eae0;
-  --color-aksen-2: #9e7b42;
+/* Token undangan. Nilai bawaan di bawah ditimpa gaya inline dari registry tema. */
+@theme inline {
+  --color-u-latar: var(--u-latar, #fbf7f1);
+  --color-u-latar-alt: var(--u-latar-alt, #f4ece2);
+  --color-u-permukaan: var(--u-permukaan, #ffffff);
+  --color-u-utama: var(--u-utama, #8e3b46);
+  --color-u-utama-gelap: var(--u-utama-gelap, #74303a);
+  --color-u-emas: var(--u-emas, #c9a45c);
+  --color-u-aksen: var(--u-aksen, #7c8c6e);
+  --color-u-teks: var(--u-teks, #2b2422);
+  --color-u-teks-2: var(--u-teks-2, #6e625c);
+  --color-u-teks-alt: var(--u-teks-alt, #ffffff);
+  --color-u-garis: var(--u-garis, #e8ded3);
+  --font-u-judul: var(--u-font-judul, var(--font-playfair)), Georgia, serif;
+  --font-u-nama: var(--u-font-nama, var(--font-great-vibes)), cursive;
+  --font-u-isi: var(--u-font-isi, var(--font-jakarta)), system-ui, sans-serif;
+  --font-u-arab: var(--font-amiri), "Times New Roman", serif;
+}
+
+/* Skin admin: satu brand (primary tetap rosewood) tapi netral dan padat. */
+[data-skin="admin"] {
+  --color-latar: #f6f5f8;
+  --color-kontras: #efedf2;
+  --color-garis: #e7e4ec;
+  --color-teks: #1f1a24;
+  --color-teks-2: #625a6b;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
 html {
   color-scheme: light;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -84,7 +205,45 @@ body {
 }
 
 dialog::backdrop {
-  background: rgb(40 48 38 / 0.55);
+  background: rgb(31 26 36 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+/* Label kecil kapital (Bab redesign: Plus Jakarta Sans 600, letter-spacing .14em). */
+.label-kecil {
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Teks bergradasi emas, dipakai tema Sakinah Emerald dan aksen brand. */
+.teks-emas {
+  background: linear-gradient(100deg, #b8892e, #f3d98b 45%, #b8892e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Elemen yang muncul saat masuk layar (diaktifkan komponen Muncul). */
+[data-muncul] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 800ms ease-out,
+    transform 800ms ease-out;
+}
+[data-muncul="ya"] {
+  opacity: 1;
+  transform: none;
+}
+
+.tanpa-scrollbar {
+  scrollbar-width: none;
+}
+.tanpa-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -95,5 +254,9 @@ dialog::backdrop {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  [data-muncul] {
+    opacity: 1;
+    transform: none;
   }
 }

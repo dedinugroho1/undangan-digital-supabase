@@ -53,16 +53,3 @@ export function validasiFoto(file: { size: number; type: string }): string | nul
   if (file.size > BATAS.ukuranFotoByte) return "Ukuran foto maksimal 2 MB.";
   return null;
 }
-
-export type BarisTamu = { nama: string; error: string | null };
-
-export function uraiNamaTamu(teks: string): BarisTamu[] {
-  return teks
-    .split("\n")
-    .map((baris) => baris.trim())
-    .filter((baris) => baris.length > 0)
-    .map((nama) => ({
-      nama,
-      error: nama.length > BATAS.namaTamu ? `Nama maksimal ${BATAS.namaTamu} karakter.` : null,
-    }));
-}

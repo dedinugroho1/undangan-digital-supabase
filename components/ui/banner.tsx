@@ -22,7 +22,7 @@ export function Banner({ jenis = "info", children, className = "" }: { jenis?: J
   return (
     <div
       role={jenis === "error" ? "alert" : "status"}
-      className={`flex items-start gap-3 rounded-md border px-4 py-3 text-sm leading-relaxed ${GAYA[jenis]} ${className}`}
+      className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm leading-relaxed ${GAYA[jenis]} ${className}`}
     >
       <Ikon size={20} strokeWidth={1.5} className="mt-px shrink-0" aria-hidden />
       <div>{children}</div>

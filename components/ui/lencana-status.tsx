@@ -12,9 +12,10 @@ const GAYA_TRANSAKSI: Record<StatusTransaksi, string> = {
   lunas: "border-sukses/30 bg-sukses/5 text-sukses",
   gagal: "border-error/30 bg-error/5 text-error",
   kedaluwarsa: "border-garis bg-kontras text-teks-2",
+  refund: "border-primer-300 bg-primer-50 text-primer-800",
 };
 
-const DASAR = "inline-flex items-center rounded-sm border px-2 py-0.5 text-xs font-medium whitespace-nowrap";
+const DASAR = "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap";
 
 export function LencanaStatus({ status }: { status: StatusUndangan }) {
   return <span className={`${DASAR} ${GAYA_UNDANGAN[status]}`}>{LABEL_STATUS[status]}</span>;

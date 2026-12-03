@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 export function Kartu({ className = "", ...props }: ComponentProps<"section">) {
-  return <section className={`rounded-md border border-garis bg-permukaan ${className}`} {...props} />;
+  return <section className={`rounded-xl border border-garis bg-permukaan shadow-lembut ${className}`} {...props} />;
 }
 
 export function JudulKartu({ className = "", ...props }: ComponentProps<"h2">) {

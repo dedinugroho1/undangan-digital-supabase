@@ -1,38 +1,24 @@
-import Link from "next/link";
-import { Logo } from "@/components/logo";
-import { TautanTombol } from "@/components/ui/tombol";
+import { Footer } from "@/components/publik/footer";
+import { Navbar } from "@/components/publik/navbar";
+import { TombolWa } from "@/components/publik/tombol-wa";
+import { ambilPengaturan } from "@/lib/konten";
 
-const KELAS_TAUTAN =
-  "rounded-sm text-[15px] text-teks-2 transition-colors hover:text-aksen focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aksen";
-
-export default function LayoutPublik({ children }: LayoutProps<"/">) {
+export default async function LayoutPublik({ children }: LayoutProps<"/">) {
+  const pengaturan = await ambilPengaturan();
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-garis bg-latar">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4">
-          <Logo />
-          <nav aria-label="Navigasi utama" className="flex items-center gap-5">
-            <Link href="/#katalog" className={KELAS_TAUTAN}>
-              Katalog Tema
-            </Link>
-            <TautanTombol href="/masuk" varian="sekunder" ukuran="sm">
-              Masuk
-            </TautanTombol>
-            <TautanTombol href="/daftar" ukuran="sm">
-              Daftar
-            </TautanTombol>
-          </nav>
-        </div>
-      </header>
-      <main className="flex-1">{children}</main>
-      <footer className="border-t border-garis">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-teks-2">
-          <span className="font-serif text-lg text-teks">Undangan Digital</span>
-          <Link href="/masuk" className={KELAS_TAUTAN}>
-            Masuk ke akun Anda
-          </Link>
-        </div>
-      </footer>
+      <a
+        href="#konten"
+        className="sr-only z-50 rounded-full bg-aksen px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Lewati ke konten
+      </a>
+      <Navbar />
+      <main id="konten" className="flex-1">
+        {children}
+      </main>
+      <Footer pengaturan={pengaturan} />
+      <TombolWa nomor={pengaturan.whatsapp_admin} />
     </div>
   );
 }

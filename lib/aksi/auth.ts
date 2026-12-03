@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { adalahSlugTema } from "@/lib/tema/registry";
 import { buatClientAdmin } from "@/lib/supabase/admin";
 import { buatClientServer } from "@/lib/supabase/server";
 import { BATAS } from "@/lib/validasi";
@@ -55,7 +56,7 @@ export async function daftar(_: HasilAuth, formData: FormData): Promise<HasilAut
     return { umum: "Akun sudah dibuat, tetapi gagal masuk otomatis. Silakan masuk.", nilai };
   }
 
-  redirect(tema === "editorial-cream" || tema === "classic-olive" ? `/dashboard/undangan/baru?tema=${tema}` : "/dashboard");
+  redirect(adalahSlugTema(tema) ? `/dashboard/undangan/baru?tema=${tema}` : "/dashboard");
 }
 
 export async function masuk(_: HasilAuth, formData: FormData): Promise<HasilAuth> {

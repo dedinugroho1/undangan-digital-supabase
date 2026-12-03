@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
 const KELAS_KONTROL =
-  "w-full rounded-sm border bg-permukaan px-3 text-[15px] text-teks placeholder:text-teks-2/70 transition-colors duration-150 " +
+  "w-full rounded-md border bg-permukaan px-3.5 text-[15px] text-teks placeholder:text-teks-2/70 transition-colors duration-150 " +
   "hover:border-primer-300 focus:border-aksen focus:outline-none focus-visible:ring-2 focus-visible:ring-aksen " +
   "disabled:cursor-not-allowed disabled:bg-kontras disabled:text-teks-2 disabled:hover:border-garis";
 

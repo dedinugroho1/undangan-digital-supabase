@@ -2,8 +2,9 @@
 
 import { updateTag } from "next/cache";
 import { headers } from "next/headers";
-import { tagUndangan } from "@/lib/data";
+import { KOLOM_UCAPAN, tagUndangan } from "@/lib/data";
 import { hashIp, umurStempelMs } from "@/lib/keamanan";
+import { bersihkanTeks } from "@/lib/section";
 import { buatClientAdmin } from "@/lib/supabase/admin";
 import type { Kehadiran, Wish } from "@/lib/types";
 import { BATAS } from "@/lib/validasi";
@@ -98,8 +99,10 @@ export async function kirimRsvp(_: HasilKirim, formData: FormData): Promise<Hasi
 }
 
 export async function kirimUcapan(_: HasilKirim, formData: FormData): Promise<HasilKirim> {
-  const nama = String(formData.get("nama") ?? "").trim();
-  const pesan = String(formData.get("pesan") ?? "").trim();
+  const nama = bersihkanTeks(String(formData.get("nama") ?? ""));
+  const pesan = bersihkanTeks(String(formData.get("pesan") ?? ""));
+  const isianHadir = String(formData.get("kehadiran") ?? "");
+  const kehadiran = KEHADIRAN.includes(isianHadir as Kehadiran) ? isianHadir : null;
 
   const errors = {
     nama: validasiNama(nama),
@@ -112,8 +115,8 @@ export async function kirimUcapan(_: HasilKirim, formData: FormData): Promise<Ha
 
   const { data, error } = await buatClientAdmin()
     .from("wishes")
-    .insert({ invitation_id: cek.invitationId, nama, pesan, ip_hash: cek.ipHash })
-    .select("id, invitation_id, nama, pesan, created_at")
+    .insert({ invitation_id: cek.invitationId, nama, pesan, kehadiran, ip_hash: cek.ipHash })
+    .select(KOLOM_UCAPAN)
     .single<Wish>();
   if (error) {
     console.error("Gagal menyimpan ucapan", error.code, error.message);
