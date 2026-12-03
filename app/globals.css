@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primer-50: #f3f6f2;
+  --color-primer-100: #e3eae1;
+  --color-primer-200: #c8d4c5;
+  --color-primer-300: #a6b7a2;
+  --color-primer-400: #839a80;
+  --color-primer-500: #5c6b57;
+  --color-primer-600: #4f5c4a;
+  --color-primer-700: #424e3e;
+  --color-primer-800: #353f32;
+  --color-primer-900: #283026;
+
+  /* Tema 1 Editorial Cream. Tema 2 menimpa variabel ini lewat [data-tema]. */
+  --color-latar: #faf7f2;
+  --color-permukaan: #ffffff;
+  --color-kontras: #f3ede2;
+  --color-teks: #2c2520;
+  --color-teks-2: #6e6259;
+  --color-garis: #e6ddd1;
+  --color-aksen: #5c6b57;
+  --color-aksen-hover: #4f5c4a;
+  --color-aksen-lembut: #f3f6f2;
+  --color-aksen-2: #b5945b;
+
+  --color-sukses: #2f6b3a;
+  --color-peringatan: #8a6a1f;
+  --color-error: #9b2c2c;
+
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+  --radius-3xl: 6px;
+
+  --animate-muncul: muncul 700ms ease-out both;
+
+  @keyframes muncul {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+[data-tema="classic-olive"] {
+  --color-latar: #f4f5f0;
+  --color-permukaan: #ffffff;
+  --color-kontras: #e7eae0;
+  --color-teks: #1f241c;
+  --color-teks-2: #525b4d;
+  --color-garis: #d6dccb;
+  --color-aksen: #3d523b;
+  --color-aksen-hover: #334532;
+  --color-aksen-lembut: #e7eae0;
+  --color-aksen-2: #9e7b42;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-latar);
+  color: var(--color-teks);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+::selection {
+  background: var(--color-primer-200);
+  color: var(--color-primer-900);
+}
+
+dialog::backdrop {
+  background: rgb(40 48 38 / 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
